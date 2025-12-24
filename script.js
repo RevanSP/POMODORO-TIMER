@@ -75,6 +75,19 @@ function setButtonsState(isRunning) {
   });
 }
 
+function initTimer() {
+  timeLeft = durations[currentMode];
+  updateDisplay();
+  updateProgressRing();
+
+  const resetButton = document.querySelector('button[onclick="resetTimer()"]');
+  if (resetButton) {
+    resetButton.disabled = true;
+    resetButton.classList.add("opacity-40", "cursor-not-allowed");
+    resetButton.classList.remove("hover:scale-105");
+  }
+}
+
 function startTimer() {
   isRunning = true;
   setButtonsState(true);
@@ -82,6 +95,13 @@ function startTimer() {
   document.getElementById("play-icon").setAttribute("data-lucide", "pause");
   lucide.createIcons();
   document.getElementById("timer-display").classList.remove("pulse");
+
+  const resetButton = document.querySelector('button[onclick="resetTimer()"]');
+  if (resetButton) {
+    resetButton.disabled = false;
+    resetButton.classList.remove("opacity-40", "cursor-not-allowed");
+    resetButton.classList.add("hover:scale-105");
+  }
 
   timer = setInterval(() => {
     timeLeft--;
@@ -94,16 +114,6 @@ function startTimer() {
   }, 1000);
 }
 
-function pauseTimer() {
-  isRunning = false;
-  clearInterval(timer);
-  setButtonsState(false);
-  document.getElementById("start-text").textContent = "Resume";
-  document.getElementById("play-icon").setAttribute("data-lucide", "play");
-  lucide.createIcons();
-  document.getElementById("timer-display").classList.add("pulse");
-}
-
 function resetTimer() {
   isRunning = false;
   clearInterval(timer);
@@ -113,6 +123,23 @@ function resetTimer() {
   document.getElementById("play-icon").setAttribute("data-lucide", "play");
   lucide.createIcons();
   document.getElementById("timer-display").classList.remove("pulse");
+
+  const resetButton = document.querySelector('button[onclick="resetTimer()"]');
+  if (resetButton) {
+    resetButton.disabled = true;
+    resetButton.classList.add("opacity-40", "cursor-not-allowed");
+    resetButton.classList.remove("hover:scale-105");
+  }
+}
+
+function pauseTimer() {
+  isRunning = false;
+  clearInterval(timer);
+  setButtonsState(false);
+  document.getElementById("start-text").textContent = "Resume";
+  document.getElementById("play-icon").setAttribute("data-lucide", "play");
+  lucide.createIcons();
+  document.getElementById("timer-display").classList.add("pulse");
 }
 
 function timerComplete() {
