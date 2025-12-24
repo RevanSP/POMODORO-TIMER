@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pomodoro Timer - Focus & Productivity</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/png" href="https://pbs.twimg.com/media/GCAPjRSXUAAyOiz.png">
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;700&display=swap" rel="stylesheet">
+</head>
+
+<body class="min-h-screen overflow-hidden flex items-center justify-center p-3 sm:p-4">
+    <video autoplay muted loop playsinline
+        class="fixed top-0 left-0 w-full h-full object-cover z-[-1] brightness-[0.8]">
+        <source src="Minato.mp4" type="video/mp4">
+    </video>
+    <div class="w-full max-w-md sm:max-w-2xl">
+        <div class="glass rounded-3xl shadow-2xl p-4 sm:p-6">
+            <div
+                class="flex flex-col sm:flex-row items-center sm:justify-center sm:gap-3 mb-4 text-center sm:text-left">
+                <div class="flex items-center justify-center w-12 h-12 glass2 rounded-2xl mb-3 sm:mb-0">
+                    <i data-lucide="timer" class="text-white" stroke-width="2"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl sm:text-3xl font-bold text-white leading-tight">Pomodoro Timer</h1>
+                    <p class="text-gray-200 text-xs sm:text-sm">Stay focused and boost your productivity</p>
+                </div>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2 sm:gap-3 mb-4 glass2 rounded-2xl p-1">
+                <button onclick="switchMode('pomodoro')" id="tab-pomodoro"
+                    class="flex-1 py-0.5 text-xs rounded-xl font-semibold transition-all cursor-pointer duration-300 flex items-center justify-center gap-2 text-white bg-white/20 backdrop-blur-md shadow-[0_0_8px_rgba(255,255,255,0.3)] border border-white/30">
+                    <i data-lucide="brain" class="w-4"></i><span>Pomodoro</span>
+                </button>
+                <button onclick="switchMode('short')" id="tab-short"
+                    class="flex-1 py-0.5 text-xs rounded-xl font-semibold text-gray-200 hover:bg-white/10 cursor-pointer hover:shadow-[0_0_8px_rgba(255,255,255,0.2)] transition-all duration-300 flex items-center justify-center gap-2">
+                    <i data-lucide="coffee" class="w-4"></i><span>Short Break</span>
+                </button>
+                <button onclick="switchMode('long')" id="tab-long"
+                    class="flex-1 py-0.5 text-xs rounded-xl font-semibold text-gray-200 hover:bg-white/10 cursor-pointer hover:shadow-[0_0_8px_rgba(255,255,255,0.2)] transition-all duration-300 flex items-center justify-center gap-2">
+                    <i data-lucide="sunset" class="w-4"></i><span>Long Break</span>
+                </button>
+            </div>
+            <div class="flex justify-center mb-4">
+                <div class="relative">
+                    <svg class="timer-ring" width="120" height="120" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="60" cy="60" r="50" stroke="rgba(255,255,255,0.15)" stroke-width="5" fill="none"
+                            opacity="0.8" />
+
+                        <circle id="progress-ring" class="progress-ring-circle" cx="60" cy="60" r="50"
+                            stroke="rgba(255,255,255,0.5)" stroke-width="5" fill="none" stroke-dasharray="314"
+                            stroke-dashoffset="0" stroke-linecap="round" opacity="0.9"
+                            style="filter: drop-shadow(0 0 8px rgba(255,255,255,0.4));" />
+                    </svg>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center">
+                        <div id="timer-display" class="text-white text-lg sm:text-xl font-bold">25:00</div>
+                        <div id="session-label" class="text-gray-300 text-[10px] sm:text-xs mt-1">Focus Time</div>
+                    </div>
+                </div>
+            </div>
+            <div class="flex flex-wrap justify-center gap-3 mb-4">
+                <button onclick="toggleTimer()" id="start-btn"
+                    class="glass2 text-white px-4 py-1 cursor-pointer rounded-2xl font-semibold text-xs hover:scale-105 transition-all duration-300 flex items-center gap-2">
+                    <i data-lucide="play" id="play-icon" class="w-4"></i>
+                    <span id="start-text">Start</span>
+                </button>
+                <button onclick="resetTimer()"
+                    class="glass2 text-white px-4 py-1 cursor-pointer rounded-2xl font-semibold text-xs hover:scale-105 transition-all duration-300 flex items-center gap-2">
+                    <i data-lucide="rotate-ccw" class="w-4"></i>
+                    <span>Reset</span>
+                </button>
+                <button onclick="openModal()"
+                    class="glass2 text-white px-4 py-1 cursor-pointer rounded-2xl font-semibold text-xs hover:scale-105 transition-all duration-300 flex items-center gap-2">
+                    <i data-lucide="settings" class="w-4"></i>
+                    <span>Settings</span>
+                </button>
+            </div>
+            <div class="grid grid-cols-3 gap-2 sm:gap-4 text-center">
+                <div class="glass2 rounded-2xl px-2 py-3 sm:py-4 text-white">
+                    <i data-lucide="target" class="mx-auto mb-1 sm:mb-2 opacity-80"></i>
+                    <div class="text-xs font-bold" id="pomodoro-count">0</div>
+                    <div class="text-[10px] sm:text-xs opacity-80 mt-1">Pomodoros</div>
+                </div>
+                <div class="glass2 rounded-2xl px-2 py-3 sm:py-4 text-white">
+                    <i data-lucide="clock" class="mx-auto mb-1 sm:mb-2 opacity-80"></i>
+                    <div class="text-xs font-bold" id="total-time">0h 0m</div>
+                    <div class="text-[10px] sm:text-xs opacity-80 mt-1">Total Time</div>
+                </div>
+                <div class="glass2 rounded-2xl px-2 py-3 sm:py-4 text-white">
+                    <i data-lucide="flame" class="mx-auto mb-1 sm:mb-2 opacity-80"></i>
+                    <div class="text-xs font-bold" id="current-streak">0</div>
+                    <div class="text-[10px] sm:text-xs opacity-80 mt-1">Streak</div>
+                </div>
+            </div>
+            <hr class="my-4 border-white/20">
+            <div class="grid mt-2 grid-cols-4 gap-2">
+                <a href="https://github.com/RevanSP" target="_blank"
+                    class="glass p-2 rounded-lg text-xs glass2 hover:bg-white/20 border border-white/20 text-white font-semibold transition flex items-center justify-center">
+                    <i data-lucide="github" class="h-3 w-3"></i>
+                </a>
+                <a href="https://www.instagram.com/m9nokuro" target="_blank"
+                    class="glass p-2 rounded-lg text-xs glass2 hover:bg-white/20 border border-white/20 text-white font-semibold transition flex items-center justify-center">
+                    <i data-lucide="instagram" class="h-3 w-3"></i>
+                </a>
+                <a href="https://web.facebook.com/profile.php?id=100082958149027&_rdc=1&_rdr" target="_blank"
+                    class="glass p-2 rounded-lg text-xs glass2 hover:bg-white/20 border border-white/20 text-white font-semibold transition flex items-center justify-center">
+                    <i data-lucide="facebook" class="h-3 w-3"></i>
+                </a>
+                <a href="mailto:revanspstudy28@gmail.com" target="_blank"
+                    class="glass p-2 rounded-lg text-xs glass2 hover:bg-white/20 border border-white/20 text-white font-semibold transition flex items-center justify-center">
+                    <i data-lucide="mail" class="h-3 w-3"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    <div id="settings-modal"
+        class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-overlay bg-white/10 backdrop-blur-md">
+        <div class="glass rounded-3xl shadow-2xl w-full max-w-lg transform transition-all scale-95 opacity-0"
+            id="modal-content">
+            <div class="flex items-center justify-between p-4 border-b border-white/20">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 glass2 rounded-xl flex items-center justify-center">
+                        <i data-lucide="settings" class="text-white" size="20"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-white">Settings</h2>
+                </div>
+                <button onclick="closeModal()" class="text-gray-300 cursor-pointer hover:text-white transition-colors">
+                    <i data-lucide="x" size="24"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-5">
+                <div>
+                    <label class="block text-sm font-semibold text-white mb-2 flex items-center gap-2">
+                        <i data-lucide="brain" size="16" class="text-purple-300"></i>
+                        Pomodoro Duration (minutes)
+                    </label>
+                    <input type="number" id="pomodoro-duration" value="25" min="1" max="60"
+                        class="w-full px-4 py-1.5 glass2 text-white placeholder-gray-300 rounded-xl border border-white/20 
+      focus:ring-2 focus:ring-white/40 focus:shadow-[0_0_12px_rgba(255,255,255,0.3)] focus:border-transparent transition-all" />
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-white mb-2 flex items-center gap-2">
+                        <i data-lucide="coffee" size="16" class="text-blue-300"></i>
+                        Short Break (minutes)
+                    </label>
+                    <input type="number" id="short-duration" value="5" min="1" max="60"
+                        class="w-full px-4 py-1.5 glass2 text-white placeholder-gray-300 rounded-xl border border-white/20 
+      focus:ring-2 focus:ring-white/40 focus:shadow-[0_0_12px_rgba(255,255,255,0.3)] focus:border-transparent transition-all" />
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-white mb-2 flex items-center gap-2">
+                        <i data-lucide="sunset" size="16" class="text-orange-300"></i>
+                        Long Break (minutes)
+                    </label>
+                    <input type="number" id="long-duration" value="15" min="1" max="60"
+                        class="w-full px-4 py-1.5 glass2 text-white placeholder-gray-300 rounded-xl border border-white/20 
+      focus:ring-2 focus:ring-white/40 focus:shadow-[0_0_12px_rgba(255,255,255,0.3)] focus:border-transparent transition-all" />
+                </div>
+                <div class="glass2 rounded-xl p-4 space-y-4 border border-white/20">
+                    <div class="flex items-center justify-between">
+                        <label class="text-sm font-semibold text-white flex items-center gap-2">
+                            <i data-lucide="play-circle" size="18" class="text-green-300"></i>
+                            Auto-start Breaks
+                        </label>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="auto-start-breaks" class="sr-only peer" />
+                            <div class="w-11 h-6 bg-white/10 border border-white/30 backdrop-blur-md peer-focus:outline-none 
+          rounded-full peer peer-checked:bg-white/30 peer-checked:shadow-[0_0_8px_rgba(255,255,255,0.6)] 
+          transition-all duration-300 peer-checked:after:translate-x-full peer-checked:after:bg-white 
+          after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white/70 
+          after:border after:border-white/40 after:rounded-full after:h-5 after:w-5 after:transition-all">
+                            </div>
+                        </label>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <label class="text-sm font-semibold text-white flex items-center gap-2">
+                            <i data-lucide="volume-2" size="18" class="text-indigo-300"></i>
+                            Sound Notifications
+                        </label>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="sound-notifications" checked class="sr-only peer" />
+                            <div class="w-11 h-6 bg-white/10 border border-white/30 backdrop-blur-md peer-focus:outline-none 
+          rounded-full peer peer-checked:bg-white/30 peer-checked:shadow-[0_0_8px_rgba(255,255,255,0.6)] 
+          transition-all duration-300 peer-checked:after:translate-x-full peer-checked:after:bg-white 
+          after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white/70 
+          after:border after:border-white/40 after:rounded-full after:h-5 after:w-5 after:transition-all">
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="p-4 border-t border-white/20 flex gap-3">
+                <button onclick="closeModal()"
+                    class="flex-1 glass2 text-white py-2 text-xs rounded-xl font-semibold cursor-pointer hover:scale-105 transition-all duration-300">
+                    Cancel
+                </button>
+                <button onclick="applySettings()"
+                    class="flex-1 glass2 text-white py-2 text-xs rounded-xl cursor-pointer font-semibold hover:scale-105 hover:shadow-lg transition-all duration-300 flex items-center justify-center gap-2">
+                    <i data-lucide="check" size="20"></i>
+                    <span>Apply Settings</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+
+</html>
